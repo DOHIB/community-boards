@@ -2,40 +2,40 @@
   "schemaVersion": 1,
   "id": "synthetic-example",
   "title": "Synthetic example: imaginary model scores",
-  "topic": "Submission format demonstration",
-  "submitter": "DOHIB",
-  "period": "demo-2026-12",
+  "introduction": "This synthetic data only demonstrates the community board submission format. Both model names and all values are invented; no evaluation was performed. Do not use this example to choose models or cite it as a benchmark.",
+  "tags": [
+    "demonstration"
+  ],
+  "period": "Demo 2026-12",
   "updatedAt": "2026-12-27",
-  "methodology": "Fabricated for demonstration only. Assign Example Model A 70 points and Example Model B 60 points, then sort in descending order. These are not observations or benchmark results.",
+  "methodology": "Assign synthetic models A and B fixed values of 70 and 60 points, respectively. This illustrates the input structure only.",
   "sources": [
     {
-      "label": "Synthetic example methodology and inputs",
+      "label": "Synthetic example methodology",
       "url": "https://github.com/DOHIB/community-boards#synthetic-example"
     }
   ],
   "license": {
     "identifier": "CC0-1.0",
     "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "statement": "This synthetic example is released under CC0 1.0. It contains no measured results or third-party data."
+    "statement": "Only this synthetic example is released under CC0 1.0. It contains no third-party data. Use the actual license for your submission."
   },
   "unit": "points",
   "rankingDirection": "higher-is-better",
-  "charts": [
-    {
-      "type": "bar",
-      "metric": "score"
-    }
-  ],
-  "rows": [
-    {
-      "rank": 1,
-      "model": "Example Model A",
-      "score": 70
-    },
-    {
-      "rank": 2,
-      "model": "Example Model B",
-      "score": 60
-    }
-  ]
+  "chart": {
+    "type": "bar"
+  },
+  "data": {
+    "rows": [
+      {
+        "model": "Example Model A",
+        "value": 70,
+        "note": "Demonstration, not a measurement"
+      },
+      {
+        "model": "Example Model B",
+        "value": 60
+      }
+    ]
+  }
 }

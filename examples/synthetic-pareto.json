@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-pareto",
+  "title": "Synthetic example: pareto",
+  "introduction": "This synthetic data only demonstrates the community board submission format. Both model names and all values are invented; no evaluation was performed. Do not use this example to choose models or cite it as a benchmark.",
+  "tags": [
+    "demonstration"
+  ],
+  "period": "Demo 2026-12",
+  "updatedAt": "2026-12-27",
+  "methodology": "Assign synthetic models A and B fixed values of 70 and 60 points, respectively. This illustrates the input structure only.",
+  "sources": [
+    {
+      "label": "Synthetic example methodology",
+      "url": "https://github.com/DOHIB/community-boards#synthetic-example"
+    }
+  ],
+  "license": {
+    "identifier": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "statement": "Only this synthetic example is released under CC0 1.0. It contains no third-party data. Use the actual license for your submission."
+  },
+  "unit": "tasks",
+  "rankingDirection": "higher-is-better",
+  "chart": {
+    "type": "pareto"
+  },
+  "data": {
+    "xAxis": {
+      "name": "Latency",
+      "unit": "ms",
+      "direction": "lower-is-better"
+    },
+    "yAxis": {
+      "name": "Accepted tasks",
+      "unit": "tasks",
+      "direction": "higher-is-better"
+    },
+    "points": [
+      {
+        "model": "Example Model A",
+        "x": 10,
+        "y": 4,
+        "note": "Synthetic"
+      }
+    ]
+  }
+}

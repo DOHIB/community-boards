@@ -1,36 +1,37 @@
 {
   "schemaVersion": 1,
   "id": "replace-with-board-id",
-  "title": "Replace with your board name",
-  "topic": "Replace with your topic",
-  "submitter": "Replace with GitHub username or team",
-  "period": "Replace with edition or period",
+  "title": "Replace with your board title",
+  "introduction": "Replace this text with a real description of your board. Explain what it compares, who may find it useful, what the comparison covers, and the limits of any conclusions drawn from it.",
+  "tags": [
+    "replace-with-topic"
+  ],
+  "period": "Replace with the edition or coverage period",
   "updatedAt": "2026-12-27",
-  "methodology": "Replace with sample selection, scoring procedure, tie rules, and limitations.",
+  "methodology": "Describe the sample, how values were obtained and ranked, and how missing data was handled.",
   "sources": [
     {
-      "label": "Replace with source title",
+      "label": "Replace with the title of the original data source",
       "url": "https://example.com/source"
     }
   ],
   "license": {
-    "identifier": "Replace with verified license identifier",
+    "identifier": "Replace with the license identifier",
     "url": "https://example.com/license",
-    "statement": "Replace with attribution and the basis for redistribution."
+    "statement": "Explain the basis for redistribution and any attribution that must be preserved."
   },
   "unit": "points",
   "rankingDirection": "higher-is-better",
-  "charts": [
-    {
-      "type": "bar",
-      "metric": "score"
-    }
-  ],
-  "rows": [
-    {
-      "rank": 1,
-      "model": "Replace with model name and version",
-      "score": 1
-    }
-  ]
+  "chart": {
+    "type": "bar"
+  },
+  "data": {
+    "rows": [
+      {
+        "model": "Replace with model name and version",
+        "value": 1,
+        "note": "Optional note"
+      }
+    ]
+  }
 }

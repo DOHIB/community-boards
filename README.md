@@ -1,41 +1,64 @@
-# DOHIB Community Boards · DOHIB 社区榜单
+# DOHIB Community Boards: Submission Format v1
 
-社区榜单由社区通过 GitHub PR 投递。站长合并即表示审核通过，合并后的数据随 DOHIB 静态快照发布，不会实时更新。**社区投递，未经 DOHIB 验证；不纳入 DOHIB 指数。** CI 通过仅说明格式合规，不代表数据或授权已获认可。
+Contribute community boards through a [GitHub pull request](https://github.com/DOHIB/community-boards/pulls). The site owner's merge constitutes approval; accepted boards ship with a DOHIB static snapshot. **Community submissions are not verified by DOHIB and do not enter the DOHIB index.** CI checks structure and data consistency. It does not certify measurements, methods, or licensing.
 
-## 投递步骤
+## Submit a board
 
-1. Fork 本仓库，复制 [模板](templates/board.json) 到 `boards/<id>.json`，替换所有占位内容。为同一榜单更新期次时编辑原 ID 文件，另起榜单时用新 ID。一份文件一个榜单。
-2. 按 [数据 schema v1](schema/board.schema.json) 填写，并任选图表白名单中的图表。数据和说明以 UTF-8 JSON 提交，单个文件至多 2 MiB。
-3. 本地执行 `python -m pip install -r scripts/requirements.txt` 和 `python scripts/validate.py`，然后向 `main` 提 PR，填写来源、方法、授权声明。投稿 PR 只修改 `boards/*.json`；格式、CI 或站规建议请先开 Issue 或 Discussion。
-4. 提交者须有权再分发数据，附授权出处及所需署名；只提供来源链接不等于已获授权。请勿提交敏感数据、密钥或个人信息。
+1. Download the [JSON template](templates/board.json), [CSV template](templates/board.csv), or [Excel template](templates/board.xlsx) and replace the placeholders. A PR may contain only UTF-8 JSON files at `boards/<id>.json` (one board per file, up to 2 MiB). Do not submit spreadsheets or rendering assets. Edit the existing file to update a board's edition.
+2. Use the [v1 schema](schema/board.schema.json) to select a suitable chart and its data shape. Run `python -m pip install -r scripts/requirements.txt` and `python scripts/validate.py` to validate local templates, examples, and submissions.
+3. Open a PR from your own GitHub account, fill in the source, methodology, and license sections, and wait for the site owner's review. An agent can follow the [one-line instruction](AGENTS.md).
+4. The planned DOHIB submission page is static: fill out its form manually or import CSV/XLSX locally, choose and preview a chart, export JSON, and continue to GitHub to open a PR. Import and preview resources load only on that page. Original spreadsheets stay in the browser. This repository defines the import contract; it does not implement the main-site page.
 
-| 字段 | 要求 |
+**No anonymous or custom submitter identity.** Do not include `submitter`, `author`, profile URLs, GitHub display names, or equivalent identity fields in any JSON object. The published snapshot identifies the submitter using the reviewed GitHub PR's `user.login`. Read the display name (falling back to the login) and profile URL from that GitHub account. Never use the Git commit author, a nickname claimed in the PR description, or a spreadsheet value. If the snapshot cannot identify the merged PR or its author, do not publish the board. Credit required by the source license belongs in `license.statement` and does not determine the submitter's identity.
+
+## Shared fields
+
+| Field | Contract |
 | --- | --- |
-| `id`、`title`、`topic`、`submitter` | 唯一小写短标识（与文件名一致）、榜单名、主题、投递者署名 |
-| `schemaVersion`、`period`、`updatedAt` | 格式版本 1、期次或数据覆盖时段、最后更新时间（UTC 公历日期 `YYYY-MM-DD`） |
-| `methodology`、`sources`、`license` | 评分方法及局限、可追溯 HTTPS 来源、许可证标识/链接/授权声明 |
-| `unit`、`rankingDirection` | 分数单位；高分优先或低分优先 |
-| `rows` | 排名、模型名/版本和数值分数；可选 `modelId`（若有 DOHIB 模型 ID，可用于候选关联）与多维度数值 |
-| `dimensions` | 可选。维度键映射到标签与单位；每行只填写实际有数据的维度，不把缺失当作 0 |
-| `charts` | 一至四项，仅支持下列类型及维度映射；`score` 是保留的总分键 |
+| `schemaVersion`, `id` | Version `1`; short lowercase identifier with letters, digits, and hyphens, matching the filename |
+| `title`, `introduction` | Required board title and introduction; the introduction contains 50–500 non-whitespace Unicode characters |
+| `tags`, `period`, `updatedAt` | One to eight short topic tags; edition or coverage period; UTC calendar date `YYYY-MM-DD` |
+| `methodology`, `sources` | Method and limitations; traceable HTTPS links with labels |
+| `license` | `identifier`, license `url`, and `statement` describing the basis for redistribution and any required original-data attribution |
+| `unit`, `rankingDirection` | Default or primary metric unit and direction: `higher-is-better` or `lower-is-better`; multi-metric data also declares units and directions per metric |
+| `chart.type`, `data` | One supported chart and its corresponding data shape; points or values can carry plain-text `note` fields |
 
-排名从 1 起，分数相同必须并列，下一名跳过相应名次，例如 1、1、3；行顺序必须符合声明的评分方向。分数为有限数值，不加百分号等单位字符串。模型缺数据时，不报那项维度；主站不能为缺测项补造数值。
+## Charts and their data shapes
 
-| 图表 | 类型 | 维度映射 |
+| Chart family | JSON `chart.type` | Required data |
 | --- | --- | --- |
-| 柱状图 | `bar` | `metric` 指向总分或一个维度 |
-| 帕累托图 | `pareto` | `metric` 指向非负且可加的量；已填数值至少有一项为正 |
-| 雷达图 | `radar` | `metrics` 列出 3–8 个具有可比较量纲的不同指标 |
-| 散点图 | `scatter` | `x` 和 `y` 指向两个不同指标 |
+| Bar (simple or stacked) | `bar` | Each `data.rows[]` item has a model and either a single `value` (inherits the board's unit and direction) or `segments[]`. Each segment contains `name`, `value`, `unit`, and `direction`, with optional `note`. Use the same segment names and order per model and the board unit and direction in all segments. Do not mix simple and stacked rows. |
+| Grouped bar | `grouped-bar` | Declare groups in `data.groups[]` with ID, name, unit, and direction. Each model in `data.rows[]` provides one `values[]` value per group. |
+| Scatter / Pareto | `scatter` / `pareto` | Declare a name, unit, and direction for both `data.xAxis` and `data.yAxis`. Supply numeric `x` and `y` for each model in `data.points[]`. Pareto y values must be non-negative, with at least one positive, and represent additive quantities. |
+| Radar | `radar` | Declare three to eight named dimensions in `data.dimensions[]`, each with ID, unit, and direction, and provide one value per dimension per model. |
+| Line | `line` | Declare a metric name, unit, and direction in `data.metric`. Each model in `data.series[]` has dated numeric `points[]` in strictly increasing date order. |
+| Heatmap | `heatmap` | Declare dimension IDs, names, units, and directions in `data.dimensions[]`; provide one value per dimension per model to form a complete matrix. |
 
-主站统一渲染和配色。只接受结构化数据和上表的图表配置；不接受自定义 CSS、JS、HTML、图片榜单，也不接受脚本或外链图片作为渲染配置。方法与标签都是普通文本。
+Use finite JSON numbers (no unit suffix). Units and directions come from the point or its metric definition. Do not replace missing data with zero. DOHIB controls chart rendering and colors, and accepts no custom CSS, JS, HTML, or chart images. Data and notes are plain text. Never submit secrets or personal information.
+
+## CSV and Excel import mapping
+
+The templates use one shared format. CSV is UTF-8 with a BOM for Excel, comma-separated, and escaped per RFC 4180. Read only values from the Excel `Submission` sheet, not formulas or macros; `Guide` contains help. Both templates use fixed headers: `record_type,field,text,model,date,metric,label,unit,direction,value,note`. An empty cell means no value. Convert to JSON before checking the schema or opening a PR.
+
+- `meta`: Put one of `schemaVersion,id,title,introduction,period,updatedAt,methodology,license.identifier,license.url,license.statement,unit,rankingDirection,chart.type` in `field` and its value in `text`. Each field may appear once. For `tag` rows, use `text` for each tag. For `source` rows, use `label` for the source name and `text` for the HTTPS link.
+- `metric`: Put the metric ID in `metric` and set `label,unit,direction`. Define grouped, radar, and heatmap metrics in display order. Use `x` and `y` for scatter and Pareto axes, and `score` for the line metric. For stacked bars, the metric label is the segment name; use definition order for the stack. Simple bars need no metric rows.
+- `value`: Set `model,metric,value` and optionally `note`. Simple bars use the `score` metric; other charts use declared metrics. Line points also use `date` as `YYYY-MM-DD` text. Scatter/Pareto use one value row per axis; put the point note on the x row, or repeat the same note on both. For stacks, grouped bars, radar, and heatmaps, each note applies to its segment or individual value.
 
 ## Synthetic example
 
-[示例榜单](examples/synthetic-example.json) 的两个模型和数值均为虚构：Example Model A 固定赋值 70 分，Example Model B 固定赋值 60 分，按分数降序排为第 1、2 名，仅演示格式，不在 `boards/` 发布。示例数据为 CC0 1.0，不含第三方评测结果。
+The [examples](examples/) illustrate format only and are not published from `boards/`. The first example assigns Example Model A 70 points and Example Model B 60 points, without any evaluation. Other examples are also synthetic. The fictional values are released under CC0 1.0.
 
-## Maintainers
+## Maintenance and trust boundary
 
-`community-board/trusted-validation` is the required commit status for `main`. The default-branch gate independently reads PR blobs and applies the trusted validator; it never checks out or executes PR code. Changes to CI or the schema cannot pass as data-only submissions.
+Keep public engineering artifacts in English (source, comments, file and branch names, variables, commit messages, docs, and templates), and scan exported spreadsheets including their metadata and XML; this does not restrict the language of submitted datasets.
 
-Routine submissions must stay data-only. To update the schema or validation policy, the site owner must review an isolated maintenance change and explicitly manage the protected status requirement for that change, restoring the requirement immediately afterward. Never grant ordinary contributors an exemption.
+`main` requires the site owner's review and a passing `community-board/trusted-validation` status. The trusted check reads data blobs from the candidate commit and never checks out and executes untrusted PR code. Routine submissions cannot change CI, schema, templates, or documentation.
+
+Maintain schema, CI, or templates only during a dedicated window explicitly authorized by the site owner:
+
+1. Read and record the original `main` protections through the GitHub API. Test the maintenance commit locally before opening the window.
+2. Temporarily remove only the `community-board/trusted-validation` required status and the code-owner approval requirement. Keep all other protections in place, including required PRs, administrator enforcement, and force-push restrictions.
+3. Merge only the approved maintenance update. Restore the original protection immediately even if the merge fails. Do not process unrelated submissions during the window.
+4. Read the protection back through the GitHub API and compare it field by field: PR required, `@BOWLUNA` code-owner approval required, the trusted status required with the original strict mode and app binding, and administrator enforcement. Do not close the window before the settings are restored and verified. Exercise the updated baseline on actual submission PRs.
+
+The same explicit authorization and restore-and-verify procedure applies to future policy maintenance. There is no exception for ordinary submissions.

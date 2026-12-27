@@ -1,0 +1,17 @@
+﻿record_type,field,text,model,date,metric,label,unit,direction,value,note
+meta,schemaVersion,1,,,,,,,,
+meta,id,replace-with-board-id,,,,,,,,
+meta,title,Replace with your board title,,,,,,,,
+meta,introduction,"Replace this text with a real description of your board. Explain what it compares, who may find it useful, what the comparison covers, and the limits of any conclusions drawn from it.",,,,,,,,
+meta,period,Replace with the edition or coverage period,,,,,,,,
+meta,updatedAt,2026-12-27,,,,,,,,
+meta,methodology,"Describe the sample, how values were obtained and ranked, and how missing data was handled.",,,,,,,,
+meta,license.identifier,Replace with the license identifier,,,,,,,,
+meta,license.url,https://example.com/license,,,,,,,,
+meta,license.statement,Explain the basis for redistribution and any attribution that must be preserved.,,,,,,,,
+meta,unit,points,,,,,,,,
+meta,rankingDirection,higher-is-better,,,,,,,,
+meta,chart.type,bar,,,,,,,,
+tag,,replace-with-topic,,,,,,,,
+source,,https://example.com/source,,,,Replace with the title of the original data source,,,,
+value,,,Replace with model name and version,,score,,,,1,Optional note
