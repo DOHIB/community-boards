@@ -55,56 +55,121 @@ def semantic(data, filename):
             _ = u.port
         except ValueError:
             yield field, "must be a valid HTTPS link without credentials"
-    dimensions = data.get("dimensions", {})
-    if "score" in dimensions:
-        yield "$.dimensions.score", "'score' is reserved for the overall score"
-    metrics = set(dimensions) | {"score"}
-    rows = data["rows"]
     if filename.startswith("boards/") and Path(filename).stem != data["id"]:
         yield "$.id", "must match the filename"
+    if not 50 <= sum(not ch.isspace() for ch in data["introduction"]) <= 500:
+        yield "$.introduction", "must contain 50–500 non-whitespace characters"
+    chart = data["chart"]["type"]
+    payload = data["data"]
+    rows_key = "points" if chart in {"scatter", "pareto"} else "series" if chart == "line" else "rows"
     seen = set()
-    for i, row in enumerate(rows):
-        key = row.get("modelId", row["model"]).casefold()
+    for i, row in enumerate(payload[rows_key]):
+        key = row["model"].strip().casefold()
         if key in seen:
-            yield f"$.rows[{i}].model", "duplicate model identity"
+            yield f"$.data.{rows_key}[{i}].model", "model must be unique within this board"
         seen.add(key)
-        for key in row.get("dimensions", {}):
-            if key not in dimensions:
-                yield f"$.rows[{i}].dimensions.{key}", "not declared in dimensions"
-    higher = data["rankingDirection"] == "higher-is-better"
-    current_rank = 0
-    previous = None
-    for i, row in enumerate(rows):
-        score = row["score"]
-        if not isinstance(score, int) and not math.isfinite(score):
-            yield f"$.rows[{i}].score", "must be finite"
-        if previous is not None and (score > previous if higher else score < previous):
-            yield f"$.rows[{i}].score", "rows must follow the declared rankingDirection"
-        if previous is None or score != previous:
-            current_rank = i + 1
-        if row["rank"] != current_rank:
-            yield f"$.rows[{i}].rank", f"expected rank {current_rank} (competition ranking)"
-        previous = score
-    for i, chart in enumerate(data["charts"]):
-        ty = chart["type"]
-        references = (["metric"] if ty in {"bar", "pareto"} else
-                      ["x", "y"] if ty == "scatter" else [])
-        for key in references:
-            if chart[key] not in metrics:
-                yield f"$.charts[{i}].{key}", f"unknown metric: {chart[key]}"
-        if ty == "scatter" and chart["x"] == chart["y"]:
-            yield f"$.charts[{i}].y", "must differ from x"
-        if ty == "radar":
-            for n, key in enumerate(chart["metrics"]):
-                if key not in metrics:
-                    yield f"$.charts[{i}].metrics[{n}]", f"unknown metric: {key}"
-        if ty == "pareto":
-            key = chart["metric"]
-            values = ([row["score"] for row in rows] if key == "score" else
-                      [row["dimensions"][key] for row in rows if key in row.get("dimensions", {})])
-            if not values or min(values) < 0 or max(values) <= 0:
-                yield f"$.charts[{i}].metric", "Pareto needs non-negative numbers and at least one positive value"
+    if chart == "bar":
+        rows = payload["rows"]
+        stacked = "segments" in rows[0]
+        segment_order = []
+        for i, row in enumerate(rows):
+            field = f"$.data.rows[{i}]"
+            if ("segments" in row) != stacked:
+                yield field + ".segments", "do not mix stacked segments and simple values"
+                continue
+            if not stacked:
+                continue
+            identities = set()
+            order = []
+            for n, seg in enumerate(row["segments"]):
+                key = seg["name"].strip().casefold()
+                if key in identities:
+                    yield f"{field}.segments[{n}].name", "segment name must be unique in each row"
+                identities.add(key)
+                order.append(key)
+                if seg["unit"] != data["unit"]:
+                    yield f"{field}.segments[{n}].unit", "stacked segments must use the board unit"
+                if seg["direction"] != data["rankingDirection"]:
+                    yield f"{field}.segments[{n}].direction", "stacked segments must use the board rankingDirection"
+            if i == 0:
+                segment_order = order
+            elif order != segment_order:
+                yield field + ".segments", "use the same segment names and order for every model"
+    if chart in {"grouped-bar", "radar", "heatmap"}:
+        field = "groups" if chart == "grouped-bar" else "dimensions"
+        ids = set()
+        for i, metric in enumerate(payload[field]):
+            ID = metric["id"]
+            if ID in ids:
+                yield f"$.data.{field}[{i}].id", "metric id must be unique"
+            ids.add(ID)
+        for i, row in enumerate(payload["rows"]):
+            used = set()
+            for k, item in enumerate(row["values"]):
+                ID = item["metric"]
+                path = f"$.data.rows[{i}].values[{k}].metric"
+                if ID not in ids:
+                    yield path, f"undeclared metric: {ID}"
+                if ID in used:
+                    yield path, f"duplicate metric: {ID}"
+                used.add(ID)
+            if ids - used:
+                yield f"$.data.rows[{i}].values", "missing metric(s): " + ", ".join(sorted(ids - used))
+    if chart in {"scatter", "pareto"}:
+        if payload["xAxis"]["name"].strip().casefold() == payload["yAxis"]["name"].strip().casefold():
+            yield "$.data.yAxis.name", "use distinct names for the x and y metrics"
+        if chart == "pareto":
+            for i, point in enumerate(payload["points"]):
+                if point["y"] < 0:
+                    yield f"$.data.points[{i}].y", "Pareto y must be non-negative"
+            if not any(point["y"] > 0 for point in payload["points"]):
+                yield "$.data.points", "Pareto requires at least one positive y value"
+    if chart == "line":
+        for i, series in enumerate(payload["series"]):
+            previous = ""
+            for n, point in enumerate(series["points"]):
+                if point["date"] <= previous:
+                    yield f"$.data.series[{i}].points[{n}].date", "dates must be unique and increasing in each series"
+                previous = point["date"]
 
+
+IDENTITY_KEYS = {
+    "submitter", "submittername", "submitterid", "submitterurl", "submittergithub",
+    "submitterprofile", "submittedby", "submissionauthor", "author", "authorname",
+    "authorurl", "username", "githubusername", "githublogin", "profileurl", "avatarurl",
+    "byline",
+}
+
+
+def identity_fields(data, path=()):
+    if isinstance(data, dict):
+        for key, value in data.items():
+            normalized = re.sub(r"[\s_\-]", "", key).casefold()
+            if normalized in IDENTITY_KEYS:
+                yield path_string(path + (key,)), "submitter identity comes from the GitHub PR author; remove this field"
+            yield from identity_fields(value, path + (key,))
+    elif isinstance(data, list):
+        for i, value in enumerate(data):
+            yield from identity_fields(value, path + (i,))
+
+
+def diagnostics(validator, data):
+    identity = list(identity_fields(data))
+    if identity:
+        return identity
+    errors = []
+    for err in validator.iter_errors(data):
+        chosen = best_match([err]) or err
+        parts = list(chosen.absolute_path)
+        if chosen.validator == "required" and isinstance(chosen.instance, dict):
+            missing = [name for name in chosen.validator_value if name not in chosen.instance]
+            errors.extend((path_string(parts + [name]), "required field is missing") for name in missing)
+        elif chosen.validator == "additionalProperties" and isinstance(chosen.instance, dict):
+            expected = set(chosen.schema.get("properties", ()))
+            errors.extend((path_string(parts + [name]), "field is not permitted for this chart or object") for name in chosen.instance if name not in expected)
+        else:
+            errors.append((path_string(parts), chosen.message))
+    return list(dict.fromkeys(errors))
 
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
@@ -144,8 +209,8 @@ def from_git(base, head):
 
 
 def from_disk():
-    for name in ["templates/board.json", "examples/synthetic-example.json"]:
-        yield name, (ROOT / name).read_bytes(), None
+    for item in [ROOT / "templates" / "board.json", *sorted((ROOT / "examples").glob("*.json"))]:
+        yield item.relative_to(ROOT).as_posix(), item.read_bytes(), None
     for item in sorted((ROOT / "boards").glob("**/*")):
         if item.is_dir() and not item.is_symlink():
             continue
@@ -183,10 +248,7 @@ def main():
             print(f"{filename}: $: invalid JSON: {ascii(str(exc))}", file=sys.stderr)
             failures += 1
             continue
-        problems = []
-        for err in validator.iter_errors(data):
-            specific = best_match([err]) or err
-            problems.append((path_string(specific.absolute_path), specific.message))
+        problems = diagnostics(validator, data)
         if not problems:
             problems.extend(semantic(data, filename))
         if problems:

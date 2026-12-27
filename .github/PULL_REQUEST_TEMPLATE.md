@@ -1,16 +1,19 @@
-## 榜单信息
-- 榜单文件路径（`boards/<id>.json`）：
-- 榜单名 / 期次：
+## Board
 
-## 来源（必填）
-- 原始数据及版本链接：
+- File path (`boards/<id>.json`):
+- Title, edition, and chart type:
 
-## 方法（必填）
-- 数据覆盖、样本选择、评分/排名方法及局限：
+## Sources (required)
 
-## 授权声明（必填）
-- 许可标识及授权链接：
-- 允许再分发的依据和须保留的署名：
+- Links to the original data and the specific version:
 
-- [ ] 我已验证上述来源与授权，且未提交密钥、个人信息、CSS、JS 或图片榜单。
-- [ ] 我知道社区投递未经 DOHIB 验证，不计入 DOHIB 指数。
+## Methodology (required)
+
+- Sample, measurement units and directions, ranking or comparison method, and limitations:
+
+## License (required)
+
+- License link, basis for redistribution, and required original-data attribution:
+
+- [ ] The JSON contains no submitter identity fields, secrets, custom CSS or JS, or chart images. My identity comes from this GitHub PR.
+- [ ] I understand that DOHIB has not verified community submissions and does not use them in its index.

@@ -1,1 +1,1 @@
-读取本仓库 README 的格式准则与数据 schema，把榜单整理成合规的 `boards/<id>.json` 文件，从白名单选好图表类型和映射，再通过 PR 投递。
+Read the README and the v1 schema, turn your source material into a compliant `boards/<id>.json` file, select a supported chart, complete the introduction, sources, methodology and license, then open a PR using your own GitHub account without adding an identity field to the JSON.

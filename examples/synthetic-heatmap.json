@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-heatmap",
+  "title": "Synthetic example: heatmap",
+  "introduction": "This synthetic data only demonstrates the community board submission format. Both model names and all values are invented; no evaluation was performed. Do not use this example to choose models or cite it as a benchmark.",
+  "tags": [
+    "demonstration"
+  ],
+  "period": "Demo 2026-12",
+  "updatedAt": "2026-12-27",
+  "methodology": "Assign synthetic models A and B fixed values of 70 and 60 points, respectively. This illustrates the input structure only.",
+  "sources": [
+    {
+      "label": "Synthetic example methodology",
+      "url": "https://github.com/DOHIB/community-boards#synthetic-example"
+    }
+  ],
+  "license": {
+    "identifier": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "statement": "Only this synthetic example is released under CC0 1.0. It contains no third-party data. Use the actual license for your submission."
+  },
+  "unit": "points",
+  "rankingDirection": "higher-is-better",
+  "chart": {
+    "type": "heatmap"
+  },
+  "data": {
+    "dimensions": [
+      {
+        "id": "math",
+        "name": "Math",
+        "unit": "points",
+        "direction": "higher-is-better"
+      },
+      {
+        "id": "code",
+        "name": "Coding",
+        "unit": "points",
+        "direction": "higher-is-better"
+      },
+      {
+        "id": "logic",
+        "name": "Reasoning",
+        "unit": "points",
+        "direction": "higher-is-better"
+      }
+    ],
+    "rows": [
+      {
+        "model": "Example Model A",
+        "values": [
+          {
+            "metric": "math",
+            "value": 30
+          },
+          {
+            "metric": "code",
+            "value": 40,
+            "note": "Synthetic"
+          },
+          {
+            "metric": "logic",
+            "value": 35
+          }
+        ]
+      }
+    ]
+  }
+}
