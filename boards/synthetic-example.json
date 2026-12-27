@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-example",
+  "title": "Synthetic example: imaginary model scores",
+  "topic": "Submission format demonstration",
+  "submitter": "DOHIB",
+  "period": "demo-2026-12",
+  "updatedAt": "2026-12-27",
+  "methodology": "Fabricated for demonstration only. Assign Example Model A 70 points and Example Model B 60 points, then sort in descending order. These are not observations or benchmark results.",
+  "sources": [
+    {
+      "label": "Synthetic example methodology and inputs",
+      "url": "https://github.com/DOHIB/community-boards#synthetic-example"
+    }
+  ],
+  "license": {
+    "identifier": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "statement": "This synthetic example is released under CC0 1.0. It contains no measured results or third-party data."
+  },
+  "unit": "points",
+  "rankingDirection": "higher-is-better",
+  "charts": [
+    {
+      "type": "bar",
+      "metric": "score"
+    }
+  ],
+  "rows": [
+    {
+      "rank": 1,
+      "model": "Example Model A",
+      "score": 70
+    },
+    {
+      "rank": 2,
+      "model": "Example Model B",
+      "score": 60
+    }
+  ]
+}
