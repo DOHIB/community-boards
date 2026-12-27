@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "replace-with-board-id",
+  "title": "Replace with your board name",
+  "topic": "Replace with your topic",
+  "submitter": "Replace with GitHub username or team",
+  "period": "Replace with edition or period",
+  "updatedAt": "2026-12-27",
+  "methodology": "Replace with sample selection, scoring procedure, tie rules, and limitations.",
+  "sources": [
+    {
+      "label": "Replace with source title",
+      "url": "https://example.com/source"
+    }
+  ],
+  "license": {
+    "identifier": "Replace with verified license identifier",
+    "url": "https://example.com/license",
+    "statement": "Replace with attribution and the basis for redistribution."
+  },
+  "unit": "points",
+  "rankingDirection": "higher-is-better",
+  "charts": [
+    {
+      "type": "bar",
+      "metric": "score"
+    }
+  ],
+  "rows": [
+    {
+      "rank": 1,
+      "model": "Replace with model name and version",
+      "score": 1
+    }
+  ]
+}
